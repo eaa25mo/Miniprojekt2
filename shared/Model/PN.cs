@@ -25,9 +25,9 @@ public class PN : Ordination {
         dates.Add(givesDen);
         return true;
     }
-
+    //startDen og SlutDen er enkluderet
     public override double doegnDosis() {
-        return (samletDosis() / antalDage());
+        return (samletDosis() / (antalDage() + 1));
     }
 
 

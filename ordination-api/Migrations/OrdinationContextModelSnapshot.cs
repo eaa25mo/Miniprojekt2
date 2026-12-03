@@ -15,7 +15,7 @@ namespace ordination_api.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "6.0.9");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.8");
 
             modelBuilder.Entity("shared.Model.Dato", b =>
                 {
@@ -94,6 +94,7 @@ namespace ordination_api.Migrations
 
                     b.Property<string>("Discriminator")
                         .IsRequired()
+                        .HasMaxLength(13)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("LaegemiddelId")
@@ -117,6 +118,8 @@ namespace ordination_api.Migrations
                     b.ToTable("Ordinationer");
 
                     b.HasDiscriminator<string>("Discriminator").HasValue("Ordination");
+
+                    b.UseTphMappingStrategy();
                 });
 
             modelBuilder.Entity("shared.Model.Patient", b =>

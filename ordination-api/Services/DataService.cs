@@ -4,6 +4,7 @@ using System.Text.Json;
 using shared.Model;
 using static shared.Util;
 using Data;
+using System.Runtime.Intrinsics.Arm;
 
 namespace Service;
 
@@ -131,26 +132,91 @@ public class DataService
     }
 
     public PN OpretPN(int patientId, int laegemiddelId, double antal, DateTime startDato, DateTime slutDato) {
-        // TODO: Implement!
-        return null!;
+
+        Patient? p = db.Patienter.Find(patientId);
+        if (p == null)
+        {
+            return null!;
+        }
+
+        Laegemiddel? lm = db.Laegemiddler.Find(laegemiddelId);
+        if (lm == null)
+        {
+            return null!;
+        }
+
+        PN pn = new PN(startDato, slutDato, antal, lm);
+
+        
+        db.Ordinationer.Add(pn);
+        p.ordinationer.Add(pn);
+
+        db.SaveChanges();
+
+        return pn;
     }
 
     public DagligFast OpretDagligFast(int patientId, int laegemiddelId, 
         double antalMorgen, double antalMiddag, double antalAften, double antalNat, 
         DateTime startDato, DateTime slutDato) {
 
-        // TODO: Implement!
-        return null!;
+        Patient? p = db.Patienter.Find(patientId);
+        if(p == null) 
+        {
+            return null!;
+        }
+
+        Laegemiddel? lm = db.Laegemiddler.Find(laegemiddelId);
+        if (lm == null)
+        {
+            return null!;
+        }
+
+        DagligFast df = new DagligFast(startDato, slutDato, lm, 
+            antalMorgen, antalMiddag, antalAften, antalAften);
+
+        db.Ordinationer.Add(df);
+        p.ordinationer.Add(df);
+
+        db.SaveChanges();
+        return df;
     }
 
     public DagligSkæv OpretDagligSkaev(int patientId, int laegemiddelId, Dosis[] doser, DateTime startDato, DateTime slutDato) {
-        // TODO: Implement!
-        return null!;
+        DagligSkæv ds = new DagligSkæv(startDato, slutDato, GetLaegemidler()[laegemiddelId]);
+
+        Patient? p = db.Patienter.Find(patientId);
+        if (p == null)
+        {
+            return null!;
+        }
+        Laegemiddel? lm = db.Laegemiddler.Find(laegemiddelId);
+        if (lm == null)
+        {
+            return null!;
+        }
+
+        db.Ordinationer.Add(ds);
+        p.ordinationer.Add(ds);
+
+        db.SaveChanges();
+        return ds;
     }
 
     public string AnvendOrdination(int id, Dato dato) {
-        // TODO: Implement!
-        return null!;
+        Ordination? o = db.Ordinationer.Find(id);
+        if (o == null)
+        {
+            return "fejl Ordinationen findes ikke";
+        }
+        if (o.getType() != "PN") 
+        {
+            return "fejl Ordinationen er ikke givet, da den ikke af typen PN men var isteadet af typen " + o.getType();
+        }
+        PN pn = (PN)o;
+        pn.givDosis(dato);
+        db.SaveChanges();
+        return "Dosis blev givet den "+ dato.dato.ToString("yyyy-MM-dd HH:mm:ss");
     }
 
     /// <summary>
@@ -161,8 +227,19 @@ public class DataService
     /// <param name="laegemiddel"></param>
     /// <returns></returns>
 	public double GetAnbefaletDosisPerDøgn(int patientId, int laegemiddelId) {
-        // TODO: Implement!
-        return -1;
-	}
+        Patient? p = db.Patienter.Find(patientId);
+        if (p == null) 
+        {
+            return -1.0;
+        }
+        Laegemiddel? l = db.Laegemiddler.Find(laegemiddelId);
+        if (l == null)
+        {
+            return -1.0;
+        }
+        if (p.vaegt < 25) return l.enhedPrKgPrDoegnLet;
+        if (p.vaegt < 120) return l.enhedPrKgPrDoegnNormal; ;
+        return l.enhedPrKgPrDoegnTung;
+    }
     
 }
