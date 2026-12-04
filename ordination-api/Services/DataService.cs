@@ -136,13 +136,12 @@ public class DataService
         Patient? p = db.Patienter.Find(patientId);
         if (p == null)
         {
-            return null!;
+            throw new KeyNotFoundException("patienten kunne ikke findes i db");
         }
-
         Laegemiddel? lm = db.Laegemiddler.Find(laegemiddelId);
         if (lm == null)
         {
-            return null!;
+            throw new KeyNotFoundException("laegemiddle kunne ikke findes i db");
         }
 
         PN pn = new PN(startDato, slutDato, antal, lm);
@@ -160,16 +159,42 @@ public class DataService
         double antalMorgen, double antalMiddag, double antalAften, double antalNat, 
         DateTime startDato, DateTime slutDato) {
 
-        Patient? p = db.Patienter.Find(patientId);
-        if(p == null) 
+        if (antalMorgen < 0)
         {
-            return null!;
+            throw new Exception("antal Morgen enheder skal være positiv");
+        }
+        if (antalMiddag < 0)
+        {
+            throw new Exception("antal Morgen enheder skal være positiv");
+        }
+        if (antalAften < 0)
+        {
+            throw new Exception("antal Morgen enheder skal være positiv");
+        }
+        if (antalNat < 0)
+        {
+            throw new Exception("antal Morgen enheder skal være positiv");
         }
 
+        if (antalMorgen + antalMiddag + antalAften + antalNat < 1)
+        {
+            throw new Exception("antal total enheder skal være mindst 1");
+        }
+
+        if (4 < antalMorgen + antalMiddag + antalAften + antalNat) 
+        {
+            throw new Exception("antal total enheder er større end 4");
+        }
+
+        Patient? p = db.Patienter.Find(patientId);
+        if(p == null)
+        {
+            throw new KeyNotFoundException("patienten kunne ikke findes i db");
+        }
         Laegemiddel? lm = db.Laegemiddler.Find(laegemiddelId);
         if (lm == null)
         {
-            return null!;
+            throw new KeyNotFoundException("laegemiddle kunne ikke findes i db");
         }
 
         DagligFast df = new DagligFast(startDato, slutDato, lm, 
@@ -183,18 +208,25 @@ public class DataService
     }
 
     public DagligSkæv OpretDagligSkaev(int patientId, int laegemiddelId, Dosis[] doser, DateTime startDato, DateTime slutDato) {
-        DagligSkæv ds = new DagligSkæv(startDato, slutDato, GetLaegemidler()[laegemiddelId]);
+        
 
         Patient? p = db.Patienter.Find(patientId);
         if (p == null)
         {
-            return null!;
+            throw new KeyNotFoundException("patienten kunne ikke findes i db");
         }
         Laegemiddel? lm = db.Laegemiddler.Find(laegemiddelId);
         if (lm == null)
         {
-            return null!;
+            throw new KeyNotFoundException("laegemiddle kunne ikke findes i db");
         }
+
+        if(doser.Length == 0) 
+        {
+            throw new Exception("fejl der er ikke blevet tilføjejt en dosis");
+        }
+
+        DagligSkæv ds = new DagligSkæv(startDato, slutDato, lm);
 
         db.Ordinationer.Add(ds);
         p.ordinationer.Add(ds);
@@ -207,11 +239,11 @@ public class DataService
         Ordination? o = db.Ordinationer.Find(id);
         if (o == null)
         {
-            return "fejl Ordinationen findes ikke";
+            throw new KeyNotFoundException("fejl Ordinationen findes ikke i db");
         }
         if (o.getType() != "PN") 
         {
-            return "fejl Ordinationen er ikke givet, da den ikke af typen PN men var isteadet af typen " + o.getType();
+            throw new Exception("fejl Ordinationen er ikke givet, da ordination ikke af typen PN men var istedet af typen " + o.getType());
         }
         PN pn = (PN)o;
         pn.givDosis(dato);
@@ -230,15 +262,15 @@ public class DataService
         Patient? p = db.Patienter.Find(patientId);
         if (p == null) 
         {
-            return -1.0;
+            throw new KeyNotFoundException("patinted kunne ikke findes i db");
         }
         Laegemiddel? l = db.Laegemiddler.Find(laegemiddelId);
         if (l == null)
         {
-            return -1.0;
+            throw new KeyNotFoundException("laegemiddle kunne ikke findes i db");
         }
         if (p.vaegt < 25) return l.enhedPrKgPrDoegnLet;
-        if (p.vaegt < 120) return l.enhedPrKgPrDoegnNormal; ;
+        if (p.vaegt <= 120) return l.enhedPrKgPrDoegnNormal; ;
         return l.enhedPrKgPrDoegnTung;
     }
     
