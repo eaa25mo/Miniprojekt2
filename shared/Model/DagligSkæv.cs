@@ -25,7 +25,7 @@ public class DagligSkæv : Ordination {
 		double acc = 0;
 		foreach (Dosis dose in doser) 
 		{
-			acc =+ dose.antal;
+			acc += dose.antal;
 		}
         return acc;
 	}

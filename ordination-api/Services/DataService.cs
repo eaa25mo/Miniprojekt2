@@ -144,6 +144,11 @@ public class DataService
             throw new KeyNotFoundException("laegemiddle kunne ikke findes i db");
         }
 
+        if(slutDato < startDato) 
+        {
+            throw new Exception("fejl startdato er efter slutdato");
+        }
+
         PN pn = new PN(startDato, slutDato, antal, lm);
 
         
@@ -158,6 +163,11 @@ public class DataService
     public DagligFast OpretDagligFast(int patientId, int laegemiddelId, 
         double antalMorgen, double antalMiddag, double antalAften, double antalNat, 
         DateTime startDato, DateTime slutDato) {
+
+        if(slutDato <= startDato) 
+        {
+            throw new Exception("fejl slut datoen skal være efter start datoen");
+        }
 
         if (antalMorgen < 0)
         {
@@ -179,11 +189,6 @@ public class DataService
         if (antalMorgen + antalMiddag + antalAften + antalNat < 1)
         {
             throw new Exception("antal total enheder skal være mindst 1");
-        }
-
-        if (4 < antalMorgen + antalMiddag + antalAften + antalNat) 
-        {
-            throw new Exception("antal total enheder er større end 4");
         }
 
         Patient? p = db.Patienter.Find(patientId);
@@ -208,7 +213,10 @@ public class DataService
     }
 
     public DagligSkæv OpretDagligSkaev(int patientId, int laegemiddelId, Dosis[] doser, DateTime startDato, DateTime slutDato) {
-        
+        if(slutDato <= startDato) 
+        {
+            throw new Exception("slutdatoen skal være efter start datoen");
+        }
 
         Patient? p = db.Patienter.Find(patientId);
         if (p == null)
@@ -245,6 +253,14 @@ public class DataService
         {
             throw new Exception("fejl Ordinationen er ikke givet, da ordination ikke af typen PN men var istedet af typen " + o.getType());
         }
+        if(dato.dato < o.startDen) 
+        {
+            throw new Exception("fejl dato er før startdato");
+        }
+        if (dato.dato > o.slutDen)
+        {
+            throw new Exception("fejl dato er efter slutdato");
+        }
         PN pn = (PN)o;
         pn.givDosis(dato);
         db.SaveChanges();
@@ -269,9 +285,9 @@ public class DataService
         {
             throw new KeyNotFoundException("laegemiddle kunne ikke findes i db");
         }
-        if (p.vaegt < 25) return l.enhedPrKgPrDoegnLet;
-        if (p.vaegt <= 120) return l.enhedPrKgPrDoegnNormal; ;
-        return l.enhedPrKgPrDoegnTung;
+        if (p.vaegt < 25) return l.enhedPrKgPrDoegnLet * p.vaegt;
+        if (p.vaegt <= 120) return l.enhedPrKgPrDoegnNormal * p.vaegt;
+        return l.enhedPrKgPrDoegnTung * p.vaegt;
     }
     
 }
